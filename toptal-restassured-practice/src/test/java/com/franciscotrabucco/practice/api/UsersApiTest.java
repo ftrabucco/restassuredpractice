@@ -1,9 +1,14 @@
 package com.franciscotrabucco.practice.api;
 
+import com.franciscotrabucco.practice.api.model.CreateUserRequest;
+import com.franciscotrabucco.practice.api.model.UserResponse;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
 class UsersApiTest {
@@ -23,18 +28,25 @@ class UsersApiTest {
 
     @Test
     void shouldGetUserById() {
-        usersClient.getUserById(1)
-                .statusCode(200)
-                .contentType("application/json")
-                .body("id", equalTo(1))
-                .body("name", equalTo("Francisco"))
-                .body("email", equalTo("francisco@example.com"))
-                .body("role", equalTo("QA_AUTOMATION"));
+        Response response = usersClient.getUserById(1);
+        response.then()
+            .statusCode(200)
+            .contentType("application/json");
+
+        UserResponse userResponse = response.as(UserResponse.class);
+        assertThat(userResponse.id()).isEqualTo(1);
+        assertThat(userResponse.name()).isEqualTo("Francisco");
+        assertThat(userResponse.email()).isEqualTo("francisco@example.com");
+        assertThat(userResponse.role()).isEqualTo("QA_AUTOMATION");
     }
 
     @Test
     void shouldReturn404ForNonExistentUser() {
-        usersClient.getUserById(999)
+        given()
+                .baseUri(api.baseUrl())
+        .when()
+                .get("/users/999")
+        .then()
                 .statusCode(404)
                 .contentType("application/json")
                 .body("error", equalTo("user_not_found"));
@@ -42,21 +54,17 @@ class UsersApiTest {
 
     @Test
     void shouldCreateUser(){
-        String payload = """
-                {
-                  "name": "New User",
-                  "email": "new.user@example.com",
-                  "role": "QA_AUTOMATION"
-                }
-                """;
+        CreateUserRequest request = new CreateUserRequest(
+                "someName", "mail@some", "CloudDev");
 
-        usersClient.createUser(payload)
-                .statusCode(201)
-                .contentType("application/json")
-                .body("id", equalTo(2))
-                .body("name", equalTo("New User"))
-                .body("email", equalTo("new.user@example.com"))
-                .body("role", equalTo("QA_AUTOMATION"));
+        Response response = usersClient.createUser(request);
+        response.then().statusCode(201).contentType("application/json");
+        UserResponse userResponse = response.as(UserResponse.class);
+
+        assertThat(userResponse.id()).isEqualTo(2);
+        assertThat(userResponse.name()).isEqualTo("New User");
+        assertThat(userResponse.email()).isEqualTo("new.user@example.com");
+        assertThat(userResponse.role()).isEqualTo("QA_AUTOMATION");
     }
 
     @Test
@@ -68,9 +76,15 @@ class UsersApiTest {
                   "role": "QA_AUTOMATION"
                 }
                 """;
-        usersClient.createUser(payload)
-                .statusCode(400)
-                .contentType("application/json")
-                .body("error", equalTo("invalid_email"));
+        given()
+            .baseUri(api.baseUrl())
+            .contentType("application/json")
+            .body(payload)
+        .when()
+            .post("/users")
+        .then()
+            .statusCode(400)
+            .contentType("application/json")
+            .body("error", equalTo("invalid_email"));
     }
 }

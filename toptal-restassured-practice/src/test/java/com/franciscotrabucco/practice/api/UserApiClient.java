@@ -2,6 +2,8 @@ package com.franciscotrabucco.practice.api;
 
 import static io.restassured.RestAssured.given;
 
+import com.franciscotrabucco.practice.api.model.CreateUserRequest;
+import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 
 public class UserApiClient {
@@ -12,22 +14,20 @@ public class UserApiClient {
          this.baseUrl = baseUrl;
      }
 
-    ValidatableResponse getUserById(int id){
+    Response getUserById(int id){
         return given()
                 .baseUri(baseUrl)
             .when()
-                .get("/users/" + id)
-            .then();
+                .get("/users/" + id);
      }
 
-    ValidatableResponse createUser(String payload){
+    Response createUser(CreateUserRequest payload){
         return given()
                 .baseUri(baseUrl)
                 .contentType("application/json")
             .body(payload)
-            .when()
-                .post("/users")
-            .then();
+                .when()
+                .post("/users");
      }
 
      
