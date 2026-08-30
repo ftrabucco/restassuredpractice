@@ -3,6 +3,7 @@ package com.franciscotrabucco.practice.api.test;
 import com.franciscotrabucco.practice.api.client.UsersApiClient;
 import com.franciscotrabucco.practice.api.model.CreateUserRequest;
 import com.franciscotrabucco.practice.api.model.UserResponse;
+import com.franciscotrabucco.practice.api.support.ApiClientFactory;
 import com.franciscotrabucco.practice.api.support.FakeUsersApi;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -16,11 +17,17 @@ import static org.hamcrest.Matchers.equalTo;
 class UsersApiTest {
     private static FakeUsersApi api;
     private static UsersApiClient usersClient;
+    private static UsersApiClient invalidTokenUsersClient;
+    private static UsersApiClient authenticatedUsersClient;
 
     @BeforeAll
     static void startApi() throws Exception {
         api = FakeUsersApi.start();
-        usersClient = new UsersApiClient(api.baseUrl());
+        ApiClientFactory clients = new ApiClientFactory(api.baseUrl());
+
+        usersClient = clients.usersClient();
+        invalidTokenUsersClient = clients.invalidTokenUsersClient();
+        authenticatedUsersClient = clients.authenticatedUsersClient();
     }
 
     @AfterAll
@@ -94,7 +101,7 @@ class UsersApiTest {
 
     @Test
     void shouldReturn401WhenProfileTokenIsInvalid() {
-        Response response = usersClient.getProfile("invalid_token");
+        Response response = invalidTokenUsersClient.getProfile();
 
         response.then()
                 .statusCode(401)
@@ -104,7 +111,7 @@ class UsersApiTest {
 
     @Test
     void shouldReturnProfileWhenTokenIsValid() {
-        Response response = usersClient.getProfile(FakeUsersApi.VALID_TOKEN);
+        Response response = authenticatedUsersClient.getProfile();
 
         response.then()
                 .statusCode(200)
