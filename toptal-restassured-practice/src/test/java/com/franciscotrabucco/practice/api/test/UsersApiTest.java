@@ -5,6 +5,7 @@ import com.franciscotrabucco.practice.api.model.CreateUserRequest;
 import com.franciscotrabucco.practice.api.model.UserResponse;
 import com.franciscotrabucco.practice.api.support.ApiClientFactory;
 import com.franciscotrabucco.practice.api.support.FakeUsersApi;
+import com.franciscotrabucco.practice.api.support.factory.CreateUserRequests;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterAll;
@@ -62,7 +63,9 @@ class UsersApiTest {
 
     @Test
     void shouldCreateUser() {
-        CreateUserRequest request = new CreateUserRequest("someName", "mail@some", "CloudDev");
+        CreateUserRequest request = CreateUserRequests
+                .validUser()
+                .build();
 
         Response response = usersClient.createUser(request);
 
@@ -79,7 +82,9 @@ class UsersApiTest {
 
     @Test
     void shouldReturn400ForInvalidPayload() {
-        CreateUserRequest request = new CreateUserRequest("Invalid User", "invalid-email", "invalid-role");
+        CreateUserRequest request = CreateUserRequests.invalidEmailUser()
+                .withName("Invalid User")
+                .build();
 
         Response response = usersClient.createUser(request);
 
