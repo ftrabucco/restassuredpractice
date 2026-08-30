@@ -1,4 +1,4 @@
-package com.franciscotrabucco.practice.api;
+package com.franciscotrabucco.practice.api.support;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -10,7 +10,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-final class     FakeUsersApi {
+public final class FakeUsersApi {
+    public static final String VALID_TOKEN = "valid-test-token";
+    public static final String VALID_EMAIL = "francisco@example.com";
+    public static final String VALID_PASSWORD = "password123";
+
     private final HttpServer server;
     private final ExecutorService executor;
 
@@ -19,7 +23,7 @@ final class     FakeUsersApi {
         this.executor = executor;
     }
 
-    static FakeUsersApi start() throws IOException {
+    public static FakeUsersApi start() throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
         ExecutorService executor = Executors.newSingleThreadExecutor();
         FakeUsersApi api = new FakeUsersApi(server, executor);
@@ -72,16 +76,72 @@ final class     FakeUsersApi {
                     """);
         });
 
+        server.createContext("/auth/login", exchange -> {
+            if (!"POST".equals(exchange.getRequestMethod())) {
+                api.sendJson(exchange, 405, """
+                        {"error":"method_not_allowed"}
+                        """);
+                return;
+            }
+
+            String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            if (!body.contains(VALID_EMAIL) || !body.contains(VALID_PASSWORD)) {
+                api.sendJson(exchange, 401, """
+                        {"error":"invalid_credentials"}
+                        """);
+                return;
+            }
+
+            api.sendJson(exchange, 200, """
+                    {
+                      "token": "valid-test-token"
+                    }
+                    """);
+        });
+
+        server.createContext("/profile", exchange -> {
+            if (!"GET".equals(exchange.getRequestMethod())) {
+                api.sendJson(exchange, 405, """
+                        {"error":"method_not_allowed"}
+                        """);
+                return;
+            }
+
+            String authorizationHeader = exchange.getRequestHeaders().getFirst("Authorization");
+            if (authorizationHeader == null || authorizationHeader.isBlank()) {
+                api.sendJson(exchange, 401, """
+                        {"error":"missing_token"}
+                        """);
+                return;
+            }
+
+            if (!authorizationHeader.equals("Bearer " + VALID_TOKEN)) {
+                api.sendJson(exchange, 401, """
+                        {"error":"invalid_token"}
+                        """);
+                return;
+            }
+
+            api.sendJson(exchange, 200, """
+                    {
+                      "id": 1,
+                      "name": "Francisco",
+                      "email": "francisco@example.com",
+                      "role": "QA_AUTOMATION"
+                    }
+                    """);
+        });
+
         server.setExecutor(executor);
         server.start();
         return api;
     }
 
-    String baseUrl() {
+    public String baseUrl() {
         return "http://localhost:" + server.getAddress().getPort();
     }
 
-    void stop() {
+    public void stop() {
         server.stop(0);
         executor.shutdownNow();
     }
