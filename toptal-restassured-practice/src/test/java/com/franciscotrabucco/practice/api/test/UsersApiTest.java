@@ -5,6 +5,8 @@ import com.franciscotrabucco.practice.api.model.CreateUserRequest;
 import com.franciscotrabucco.practice.api.model.UserResponse;
 import com.franciscotrabucco.practice.api.support.ApiClientFactory;
 import com.franciscotrabucco.practice.api.support.FakeUsersApi;
+import com.franciscotrabucco.practice.api.support.config.TestConfig;
+import com.franciscotrabucco.practice.api.support.config.TestConfigLoader;
 import com.franciscotrabucco.practice.api.support.factory.CreateUserRequests;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -24,7 +26,13 @@ class UsersApiTest {
     @BeforeAll
     static void startApi() throws Exception {
         api = FakeUsersApi.start();
-        ApiClientFactory clients = new ApiClientFactory(api.baseUrl());
+
+        TestConfig config = TestConfigLoader.fromEnvironment(
+                api.baseUrl(),
+                FakeUsersApi.VALID_EMAIL,
+                FakeUsersApi.VALID_PASSWORD
+        );
+        ApiClientFactory clients = new ApiClientFactory(config);
 
         usersClient = clients.usersClient();
         invalidTokenUsersClient = clients.invalidTokenUsersClient();

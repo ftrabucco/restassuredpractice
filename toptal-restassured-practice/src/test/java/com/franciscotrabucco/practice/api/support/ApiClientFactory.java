@@ -2,15 +2,16 @@ package com.franciscotrabucco.practice.api.support;
 
 import com.franciscotrabucco.practice.api.client.AuthApiClient;
 import com.franciscotrabucco.practice.api.client.UsersApiClient;
+import com.franciscotrabucco.practice.api.support.config.TestConfig;
 
 public class ApiClientFactory {
 
     private final String baseUrl;
     private final AuthTokenProvider tokenProvider;
 
-    public ApiClientFactory(String baseUrl) {
-        this.baseUrl = baseUrl;
-        this.tokenProvider = new AuthTokenProvider(new AuthApiClient(baseUrl));
+    public ApiClientFactory(TestConfig config) {
+        this.baseUrl = config.baseUrl();
+        this.tokenProvider = new AuthTokenProvider(new AuthApiClient(config.baseUrl()), config);
     }
 
     public UsersApiClient usersClient() {

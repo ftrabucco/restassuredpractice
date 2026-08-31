@@ -3,12 +3,15 @@ package com.franciscotrabucco.practice.api.support;
 import com.franciscotrabucco.practice.api.client.AuthApiClient;
 import com.franciscotrabucco.practice.api.model.LoginRequest;
 import com.franciscotrabucco.practice.api.model.LoginResponse;
+import com.franciscotrabucco.practice.api.support.config.TestConfig;
 
 public class AuthTokenProvider {
     private final AuthApiClient authClient;
+    private final TestConfig config;
 
-    public AuthTokenProvider(AuthApiClient authClient) {
+    public AuthTokenProvider(AuthApiClient authClient, TestConfig config) {
         this.authClient = authClient;
+        this.config=config;
     }
 
     private String cachedToken;
@@ -23,10 +26,9 @@ public class AuthTokenProvider {
 
     public String loginAndExtractToken() {
         LoginRequest request = new LoginRequest(
-                FakeUsersApi.VALID_EMAIL,
-                FakeUsersApi.VALID_PASSWORD
+                config.userEmail(),
+                config.userPassword()
         );
-
         return authClient.login(request)
                 .as(LoginResponse.class)
                 .token();
