@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
@@ -61,7 +62,8 @@ class UsersApiTest {
 
         response.then()
                 .statusCode(200)
-                .contentType(ContentType.JSON);
+                .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/user-response-schema.json"));
 
         UserResponse userResponse = response.as(UserResponse.class);
         assertThat(userResponse.id()).isEqualTo(1);
@@ -78,6 +80,7 @@ class UsersApiTest {
                 .log().ifValidationFails()
                 .statusCode(404)
                 .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/error-response-schema.json"))
                 .body("error", equalTo("user_not_found"));
     }
 
@@ -92,7 +95,8 @@ class UsersApiTest {
 
         response.then()
                 .statusCode(201)
-                .contentType(ContentType.JSON);
+                .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/user-response-schema.json"));
 
         UserResponse userResponse = response.as(UserResponse.class);
         assertThat(userResponse.id()).isEqualTo(2);
@@ -112,6 +116,7 @@ class UsersApiTest {
         response.then()
                 .statusCode(400)
                 .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/error-response-schema.json"))
                 .body("error", equalTo("invalid_email"));
     }
 
@@ -122,6 +127,7 @@ class UsersApiTest {
         response.then()
                 .statusCode(401)
                 .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/error-response-schema.json"))
                 .body("error", equalTo("missing_token"));
     }
 
@@ -132,6 +138,7 @@ class UsersApiTest {
         response.then()
                 .statusCode(401)
                 .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/error-response-schema.json"))
                 .body("error", equalTo("invalid_token"));
     }
 
@@ -141,7 +148,8 @@ class UsersApiTest {
 
         response.then()
                 .statusCode(200)
-                .contentType(ContentType.JSON);
+                .contentType(ContentType.JSON)
+                .body(matchesJsonSchemaInClasspath("schemas/user-response-schema.json"));
 
         UserResponse userResponse = response.as(UserResponse.class);
         assertThat(userResponse.id()).isEqualTo(1);
