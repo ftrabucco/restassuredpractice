@@ -10,6 +10,56 @@ La suite levanta una API local fake durante los tests. Esto permite practicar si
 mvn test
 ```
 
+## Logging
+
+La suite usa SLF4J con Logback para logs de framework y un REST Assured filter para registrar informacion HTTP segura.
+
+El formato y los niveles se configuran en:
+
+```text
+src/test/resources/logback-test.xml
+```
+
+Para cambiar el nivel de logs del framework, editar:
+
+```xml
+<logger name="com.franciscotrabucco.practice" level="DEBUG"/>
+```
+
+Valores comunes:
+
+```text
+DEBUG -> muestra debug, info, warn y error
+INFO  -> muestra info, warn y error
+ERROR -> muestra solo errores
+```
+
+## Allure report
+
+Ejecutar tests y generar resultados:
+
+```bash
+mvn clean test
+```
+
+Generar reporte HTML:
+
+```bash
+mvn allure:report
+```
+
+Servir el reporte localmente:
+
+```bash
+mvn allure:serve
+```
+
+Los resultados quedan en:
+
+```text
+target/allure-results
+```
+
 ## Primer desafio
 
 1. Corre los tests actuales.

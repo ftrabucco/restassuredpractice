@@ -1,5 +1,6 @@
 package com.franciscotrabucco.practice.api.support;
 
+import com.franciscotrabucco.practice.api.support.filter.ApiLoggingFilter;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
@@ -12,6 +13,7 @@ public final class RequestSpecs {
         return new RequestSpecBuilder()
                 .setBaseUri(baseUrl)
                 .setContentType(ContentType.JSON)
+                .addFilter(new ApiLoggingFilter())
                 .build();
     }
 
@@ -20,6 +22,7 @@ public final class RequestSpecs {
                 .setBaseUri(baseUrl)
                 .setContentType(ContentType.JSON)
                 .addHeader("Authorization", "Bearer " + token)
+                .addFilter(new ApiLoggingFilter())
                 .build();
     }
 }

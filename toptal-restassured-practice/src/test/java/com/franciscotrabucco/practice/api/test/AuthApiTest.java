@@ -4,6 +4,8 @@ import com.franciscotrabucco.practice.api.client.AuthApiClient;
 import com.franciscotrabucco.practice.api.model.LoginRequest;
 import com.franciscotrabucco.practice.api.model.LoginResponse;
 import com.franciscotrabucco.practice.api.support.FakeUsersApi;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterAll;
@@ -13,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+@Epic("REST Assured Practice")
+@Feature("Authentication API")
 class AuthApiTest {
     private static FakeUsersApi api;
     private static AuthApiClient authClient;

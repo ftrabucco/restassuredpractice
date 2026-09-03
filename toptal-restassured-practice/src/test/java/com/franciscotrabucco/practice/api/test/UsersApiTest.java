@@ -8,16 +8,24 @@ import com.franciscotrabucco.practice.api.support.FakeUsersApi;
 import com.franciscotrabucco.practice.api.support.config.TestConfig;
 import com.franciscotrabucco.practice.api.support.config.TestConfigLoader;
 import com.franciscotrabucco.practice.api.support.factory.CreateUserRequests;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+@Epic("REST Assured Practice")
+@Feature("Users API")
 class UsersApiTest {
+    private static final Logger logger = LoggerFactory.getLogger(UsersApiTest.class);
+
     private static FakeUsersApi api;
     private static UsersApiClient usersClient;
     private static UsersApiClient invalidTokenUsersClient;
@@ -26,6 +34,7 @@ class UsersApiTest {
     @BeforeAll
     static void startApi() throws Exception {
         api = FakeUsersApi.start();
+        logger.info("Started fake users API at {}", api.baseUrl());
 
         TestConfig config = TestConfigLoader.fromEnvironment(
                 api.baseUrl(),
@@ -41,11 +50,13 @@ class UsersApiTest {
 
     @AfterAll
     static void stopApi() {
+        logger.info("Stopping fake users API");
         api.stop();
     }
 
     @Test
     void shouldGetUserById() {
+        logger.info("Validating GET /users/1 happy path");
         Response response = usersClient.getUserById(1);
 
         response.then()
@@ -64,6 +75,7 @@ class UsersApiTest {
         Response response = usersClient.getUserById(999);
 
         response.then()
+                .log().ifValidationFails()
                 .statusCode(404)
                 .contentType(ContentType.JSON)
                 .body("error", equalTo("user_not_found"));
@@ -71,6 +83,7 @@ class UsersApiTest {
 
     @Test
     void shouldCreateUser() {
+        logger.info("Validating POST /users happy path");
         CreateUserRequest request = CreateUserRequests
                 .validUser()
                 .build();
